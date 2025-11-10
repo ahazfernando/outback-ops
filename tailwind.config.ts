@@ -13,6 +13,9 @@ export default {
       },
     },
     extend: {
+      fontFamily: {
+        sans: ["var(--font-instrument-sans)", "system-ui", "arial"],
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",

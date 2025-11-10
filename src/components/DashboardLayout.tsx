@@ -1,5 +1,7 @@
+"use client";
+
 import { ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import {
   Sidebar,
@@ -41,11 +43,11 @@ const menuItems = [
 function AppSidebar() {
   const { state } = useSidebar();
   const { user, logout } = useAuth();
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const handleLogout = () => {
     logout();
-    navigate('/login');
+    router.push('/login');
   };
 
   const filteredItems = menuItems.filter(item => 

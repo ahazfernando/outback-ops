@@ -1,0 +1,26 @@
+"use client";
+
+import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { DashboardLayout } from "@/components/DashboardLayout";
+import ComingSoon from "@/pages/ComingSoon";
+
+export default function SaasPage() {
+  return (
+    <ProtectedRoute>
+      <DashboardLayout>
+        <ComingSoon
+          title="SaaS Monetization"
+          description="Productization and monetization configuration"
+          features={[
+            'Subscription plan management',
+            'Pricing tier configuration',
+            'Usage tracking and billing',
+            'Customer portal integration',
+            'Revenue analytics dashboard'
+          ]}
+        />
+      </DashboardLayout>
+    </ProtectedRoute>
+  );
+}
+
