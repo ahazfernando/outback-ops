@@ -9,8 +9,14 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
-    if (!isLoading && !user) {
+    if (!isLoading) {
+      if (!user) {
       router.push('/login');
+      } else if (user.status === 'pending') {
+        router.push('/pending-approval');
+      } else if (user.status === 'rejected') {
+        router.push('/account-rejected');
+      }
     }
   }, [user, isLoading, router]);
 
@@ -25,7 +31,7 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
     );
   }
 
-  if (!user) {
+  if (!user || user.status !== 'approved') {
     return null;
   }
 

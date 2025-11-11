@@ -10,6 +10,7 @@ import { Separator } from '@/components/ui/separator';
 import { Eye, EyeOff, Github } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { useAuth } from '@/contexts/AuthContext';
 
 const Signup = () => {
   const [formData, setFormData] = useState({
@@ -21,6 +22,7 @@ const Signup = () => {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const { signup, signInWithGoogle, signInWithGithub } = useAuth();
   const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -28,17 +30,22 @@ const Signup = () => {
     setIsLoading(true);
 
     try {
-      // TODO: Implement signup logic
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      await signup(
+        formData.email,
+        formData.password,
+        formData.firstName,
+        formData.lastName,
+        formData.employeeId
+      );
       toast({
         title: 'Account created',
-        description: 'Your account has been created successfully',
+        description: 'Your account has been created and is pending approval',
       });
-      router.push('/login');
-    } catch (error) {
+      router.push('/pending-approval');
+    } catch (error: any) {
       toast({
         title: 'Signup failed',
-        description: 'Please try again',
+        description: error.message || 'Please try again',
         variant: 'destructive',
       });
     } finally {
@@ -46,11 +53,27 @@ const Signup = () => {
     }
   };
 
-  const handleSocialLogin = (provider: 'google' | 'github') => {
+  const handleSocialLogin = async (provider: 'google' | 'github') => {
+    setIsLoading(true);
+    try {
+      if (provider === 'google') {
+        await signInWithGoogle();
+        // User will be redirected by ProtectedRoute based on status
+        router.push('/dashboard');
+      } else if (provider === 'github') {
+        await signInWithGithub();
+        // User will be redirected by ProtectedRoute based on status
+        router.push('/dashboard');
+      }
+    } catch (error: any) {
     toast({
-      title: 'Social login',
-      description: `${provider} login coming soon`,
+        title: 'Sign in failed',
+        description: error.message || `Failed to sign in with ${provider}`,
+        variant: 'destructive',
     });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (

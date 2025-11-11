@@ -1,12 +1,27 @@
 import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
+import { 
+  signInWithEmailAndPassword, 
+  createUserWithEmailAndPassword,
+  signOut as firebaseSignOut,
+  onAuthStateChanged,
+  User as FirebaseUser,
+  GoogleAuthProvider,
+  GithubAuthProvider,
+  signInWithPopup,
+  updateProfile
+} from 'firebase/auth';
+import { doc, getDoc, setDoc, updateDoc, serverTimestamp, collection, query, where, getDocs } from 'firebase/firestore';
+import { auth, db } from '@/lib/firebase';
 
-export type UserRole = 'admin' | 'operations' | 'it' | 'employee';
+export type UserRole = 'admin' | 'operationsstaff' | 'itteam';
+export type UserStatus = 'pending' | 'approved' | 'rejected';
 
 export interface User {
   id: string;
   email: string;
   name: string;
   role: UserRole;
+  status: UserStatus;
   permissions?: {
     leadTracking?: 'read' | 'crud';
   };
@@ -15,71 +30,234 @@ export interface User {
 interface AuthContextType {
   user: User | null;
   login: (email: string, password: string) => Promise<void>;
-  logout: () => void;
+  signup: (email: string, password: string, firstName: string, lastName: string, employeeId: string) => Promise<void>;
+  logout: () => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
+  signInWithGithub: () => Promise<void>;
+  approveUser: (userId: string, role: UserRole) => Promise<void>;
+  rejectUser: (userId: string) => Promise<void>;
+  getPendingUsers: () => Promise<any[]>;
+  getAllUsers: () => Promise<any[]>;
   isLoading: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-// Mock users for demo
-const MOCK_USERS: Record<string, User> = {
-  'admin@wewill.com.au': {
-    id: '1',
-    email: 'admin@wewill.com.au',
-    name: 'Admin User',
-    role: 'admin',
-  },
-  'ops@wewill.com.au': {
-    id: '2',
-    email: 'ops@wewill.com.au',
-    name: 'Operations Team',
-    role: 'operations',
-  },
-  'it@wewill.com.au': {
-    id: '3',
-    email: 'it@wewill.com.au',
-    name: 'IT Team',
-    role: 'it',
-  },
-  'employee@wewill.com.au': {
-    id: '4',
-    email: 'employee@wewill.com.au',
-    name: 'Employee User',
-    role: 'employee',
-  },
-};
+// Helper function to get user data from Firestore
+async function getUserDataFromFirestore(uid: string): Promise<{ role: UserRole; status: UserStatus; permissions?: any }> {
+  try {
+    const userDoc = await getDoc(doc(db, 'users', uid));
+    if (userDoc.exists()) {
+      const userData = userDoc.data();
+      return {
+        role: (userData.role as UserRole) || 'itteam',
+        status: (userData.status as UserStatus) || 'pending',
+        permissions: userData.permissions || undefined,
+      };
+    }
+    return { role: 'itteam', status: 'pending' };
+  } catch (error) {
+    console.error('Error fetching user data:', error);
+    return { role: 'itteam', status: 'pending' };
+  }
+}
+
+// Helper function to convert Firebase user to app User
+async function convertFirebaseUser(firebaseUser: FirebaseUser): Promise<User> {
+  const { role, status, permissions } = await getUserDataFromFirestore(firebaseUser.uid);
+  return {
+    id: firebaseUser.uid,
+    email: firebaseUser.email || '',
+    name: firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'User',
+    role,
+    status,
+    permissions: permissions,
+  };
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const storedUser = localStorage.getItem('wewill_user');
-    if (storedUser) {
-      setUser(JSON.parse(storedUser));
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      if (firebaseUser) {
+        try {
+          const appUser = await convertFirebaseUser(firebaseUser);
+          setUser(appUser);
+        } catch (error) {
+          console.error('Error converting Firebase user:', error);
+          setUser(null);
+        }
+      } else {
+        setUser(null);
     }
     setIsLoading(false);
+    });
+
+    return () => unsubscribe();
   }, []);
 
   const login = async (email: string, password: string) => {
-    await new Promise(resolve => setTimeout(resolve, 500));
-    
-    const user = MOCK_USERS[email.toLowerCase()];
-    if (!user) {
-      throw new Error('Invalid credentials');
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      // User state will be updated by onAuthStateChanged
+    } catch (error: any) {
+      throw new Error(error.message || 'Failed to sign in');
     }
-    
-    setUser(user);
-    localStorage.setItem('wewill_user', JSON.stringify(user));
   };
 
-  const logout = () => {
-    setUser(null);
-    localStorage.removeItem('wewill_user');
+  const signup = async (email: string, password: string, firstName: string, lastName: string, employeeId: string) => {
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const firebaseUser = userCredential.user;
+
+      // Update display name
+      await updateProfile(firebaseUser, {
+        displayName: `${firstName} ${lastName}`,
+      });
+
+      // Create user document in Firestore with pending status
+      await setDoc(doc(db, 'users', firebaseUser.uid), {
+        email,
+        firstName,
+        lastName,
+        employeeId,
+        name: `${firstName} ${lastName}`,
+        role: 'itteam', // Default role - admin will assign proper role on approval
+        status: 'pending', // New users start as pending
+        createdAt: serverTimestamp(),
+      });
+
+      // User state will be updated by onAuthStateChanged
+    } catch (error: any) {
+      throw new Error(error.message || 'Failed to create account');
+    }
+  };
+
+  const logout = async () => {
+    try {
+      await firebaseSignOut(auth);
+      // User state will be updated by onAuthStateChanged
+    } catch (error: any) {
+      throw new Error(error.message || 'Failed to sign out');
+    }
+  };
+
+  const signInWithGoogle = async () => {
+    try {
+      const provider = new GoogleAuthProvider();
+      const result = await signInWithPopup(auth, provider);
+      
+      // Check if user document exists, create if not
+      const userDoc = await getDoc(doc(db, 'users', result.user.uid));
+      if (!userDoc.exists()) {
+        await setDoc(doc(db, 'users', result.user.uid), {
+          email: result.user.email,
+          name: result.user.displayName || result.user.email?.split('@')[0] || 'User',
+          role: 'itteam', // Default role
+          status: 'pending', // New users start as pending
+          createdAt: serverTimestamp(),
+        });
+      }
+      // User state will be updated by onAuthStateChanged
+    } catch (error: any) {
+      throw new Error(error.message || 'Failed to sign in with Google');
+    }
+  };
+
+  const signInWithGithub = async () => {
+    try {
+      const provider = new GithubAuthProvider();
+      const result = await signInWithPopup(auth, provider);
+      
+      // Check if user document exists, create if not
+      const userDoc = await getDoc(doc(db, 'users', result.user.uid));
+      if (!userDoc.exists()) {
+        await setDoc(doc(db, 'users', result.user.uid), {
+          email: result.user.email,
+          name: result.user.displayName || result.user.email?.split('@')[0] || 'User',
+          role: 'itteam', // Default role
+          status: 'pending', // New users start as pending
+          createdAt: serverTimestamp(),
+        });
+      }
+      // User state will be updated by onAuthStateChanged
+    } catch (error: any) {
+      throw new Error(error.message || 'Failed to sign in with GitHub');
+    }
+  };
+
+  const approveUser = async (userId: string, role: UserRole) => {
+    try {
+      const currentUser = auth.currentUser;
+      await updateDoc(doc(db, 'users', userId), {
+        status: 'approved',
+        role,
+        approvedAt: serverTimestamp(),
+        approvedBy: currentUser?.uid || null,
+        approvedByName: currentUser?.displayName || currentUser?.email || 'Admin',
+      });
+      // Refresh current user if it's the same user
+      if (currentUser?.uid === userId) {
+        const appUser = await convertFirebaseUser(currentUser);
+        setUser(appUser);
+      }
+    } catch (error: any) {
+      throw new Error(error.message || 'Failed to approve user');
+    }
+  };
+
+  const rejectUser = async (userId: string) => {
+    try {
+      await updateDoc(doc(db, 'users', userId), {
+        status: 'rejected',
+        rejectedAt: serverTimestamp(),
+      });
+    } catch (error: any) {
+      throw new Error(error.message || 'Failed to reject user');
+    }
+  };
+
+  const getPendingUsers = async () => {
+    try {
+      const q = query(collection(db, 'users'), where('status', '==', 'pending'));
+      const querySnapshot = await getDocs(q);
+      return querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
+    } catch (error: any) {
+      throw new Error(error.message || 'Failed to fetch pending users');
+    }
+  };
+
+  const getAllUsers = async () => {
+    try {
+      const querySnapshot = await getDocs(collection(db, 'users'));
+      return querySnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
+    } catch (error: any) {
+      throw new Error(error.message || 'Failed to fetch users');
+    }
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, isLoading }}>
+    <AuthContext.Provider value={{ 
+      user, 
+      login, 
+      signup, 
+      logout, 
+      signInWithGoogle, 
+      signInWithGithub, 
+      approveUser,
+      rejectUser,
+      getPendingUsers,
+      getAllUsers,
+      isLoading 
+    }}>
       {children}
     </AuthContext.Provider>
   );

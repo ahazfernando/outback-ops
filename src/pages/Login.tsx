@@ -17,7 +17,7 @@ const Login = () => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const { login } = useAuth();
+  const { login, signInWithGoogle, signInWithGithub } = useAuth();
   const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -31,10 +31,10 @@ const Login = () => {
         description: 'Welcome to We Will Australia Operations Dashboard',
       });
       router.push('/dashboard');
-    } catch (error) {
+    } catch (error: any) {
       toast({
         title: 'Login failed',
-        description: 'Invalid email or password',
+        description: error.message || 'Invalid email or password',
         variant: 'destructive',
       });
     } finally {
@@ -42,11 +42,27 @@ const Login = () => {
     }
   };
 
-  const handleSocialLogin = (provider: 'google' | 'github') => {
+  const handleSocialLogin = async (provider: 'google' | 'github') => {
+    setIsLoading(true);
+    try {
+      if (provider === 'google') {
+        await signInWithGoogle();
+        // User will be redirected by ProtectedRoute based on status
+        router.push('/dashboard');
+      } else if (provider === 'github') {
+        await signInWithGithub();
+        // User will be redirected by ProtectedRoute based on status
+        router.push('/dashboard');
+      }
+    } catch (error: any) {
     toast({
-      title: 'Social login',
-      description: `${provider} login coming soon`,
+        title: 'Sign in failed',
+        description: error.message || `Failed to sign in with ${provider}`,
+        variant: 'destructive',
     });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -192,16 +208,6 @@ const Login = () => {
             </button>
           </p>
 
-          <div className="mt-6 p-4 bg-muted rounded-lg">
-            <p className="text-xs font-medium mb-2 text-muted-foreground">Demo Accounts:</p>
-            <div className="text-xs space-y-1 text-muted-foreground">
-              <p>Admin: admin@wewill.com.au</p>
-              <p>Operations: ops@wewill.com.au</p>
-              <p>IT: it@wewill.com.au</p>
-              <p>Employee: employee@wewill.com.au</p>
-              <p className="mt-2">(Password: any value works in demo)</p>
-            </div>
-          </div>
         </div>
       </div>
     </div>

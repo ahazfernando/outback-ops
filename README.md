@@ -22,7 +22,11 @@ cd aussie-ops-hub
 # Step 3: Install the necessary dependencies
 npm install
 
-# Step 4: Start the development server
+# Step 4: Set up Firebase
+# Create a .env.local file in the root directory with your Firebase configuration
+# See FIREBASE_SETUP.md for detailed instructions
+
+# Step 5: Start the development server
 npm run dev
 ```
 
@@ -35,8 +39,21 @@ This project is built with:
 - Next.js
 - TypeScript
 - React
+- Firebase (Authentication & Firestore)
 - shadcn-ui
 - Tailwind CSS
+
+## Firebase Setup
+
+This project uses Firebase for authentication and user management. Before running the application, you need to:
+
+1. Create a Firebase project at [Firebase Console](https://console.firebase.google.com/)
+2. Enable Authentication (Email/Password, Google, GitHub)
+3. Create a Firestore database
+4. Set up environment variables in `.env.local`
+5. **Create your first admin**: Navigate to `/setup` in your app to automatically create the first admin account
+
+See [FIREBASE_SETUP.md](./FIREBASE_SETUP.md) for detailed setup instructions.
 
 ## Available Scripts
 

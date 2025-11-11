@@ -30,20 +30,14 @@ const MOCK_USERS = {
     'ops@wewill.com.au': {
         id: '2',
         email: 'ops@wewill.com.au',
-        name: 'Operations Team',
-        role: 'operations'
+        name: 'Operations Staff',
+        role: 'operationsstaff'
     },
     'it@wewill.com.au': {
         id: '3',
         email: 'it@wewill.com.au',
         name: 'IT Team',
-        role: 'it'
-    },
-    'employee@wewill.com.au': {
-        id: '4',
-        email: 'employee@wewill.com.au',
-        name: 'Employee User',
-        role: 'employee'
+        role: 'itteam'
     }
 };
 function AuthProvider({ children }) {
@@ -79,7 +73,7 @@ function AuthProvider({ children }) {
         children: children
     }, void 0, false, {
         fileName: "[project]/src/contexts/AuthContext.tsx",
-        lineNumber: 82,
+        lineNumber: 76,
         columnNumber: 5
     }, this);
 }

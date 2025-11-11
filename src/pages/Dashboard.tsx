@@ -90,7 +90,7 @@ const Dashboard = () => {
         </Card>
       </div>
 
-      {user?.role === 'it' && (
+      {user?.role === 'itteam' && (
         <Card className="border-yellow-500/50 bg-yellow-50 dark:bg-yellow-950/20">
           <CardHeader>
             <CardTitle className="text-yellow-800 dark:text-yellow-200">Limited Access Notice</CardTitle>

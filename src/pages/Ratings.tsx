@@ -60,7 +60,7 @@ const Ratings = () => {
           <h1 className="text-3xl font-bold text-foreground">Employee Ratings</h1>
           <p className="text-muted-foreground mt-1">Weekly performance tracking</p>
         </div>
-        {user?.role !== 'employee' && (
+        {(user?.role === 'admin' || user?.role === 'operationsstaff') && (
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
               <Button>

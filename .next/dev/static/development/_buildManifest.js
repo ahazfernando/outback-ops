@@ -5,6 +5,7 @@ self.__BUILD_MANIFEST = {
     "fallback": []
   },
   "sortedPages": [
+    "/AccountRejected",
     "/Clock",
     "/ComingSoon",
     "/Dashboard",
@@ -12,8 +13,10 @@ self.__BUILD_MANIFEST = {
     "/Leads",
     "/Login",
     "/NotFound",
+    "/PendingApproval",
     "/Ratings",
     "/Settings",
+    "/Setup",
     "/Signup",
     "/_app",
     "/_error"

@@ -31,13 +31,13 @@ import {
 } from 'lucide-react';
 
 const menuItems = [
-  { title: 'Dashboard', url: '/dashboard', icon: LayoutDashboard, roles: ['admin', 'operations', 'it', 'employee'] },
-  { title: 'Clock In/Out', url: '/clock', icon: ClockIcon, roles: ['admin', 'operations', 'employee'] },
-  { title: 'Employee Ratings', url: '/ratings', icon: Star, roles: ['admin', 'operations'] },
-  { title: 'Lead Tracking', url: '/leads', icon: Users, roles: ['admin', 'operations', 'it'] },
-  { title: 'Leave Management', url: '/leave', icon: Calendar, roles: ['admin', 'operations', 'employee'], badge: 'Soon' },
+  { title: 'Dashboard', url: '/dashboard', icon: LayoutDashboard, roles: ['admin', 'operationsstaff', 'itteam'] },
+  { title: 'Clock In/Out', url: '/clock', icon: ClockIcon, roles: ['admin', 'operationsstaff', 'itteam'] },
+  { title: 'Employee Ratings', url: '/ratings', icon: Star, roles: ['admin', 'operationsstaff'] },
+  { title: 'Lead Tracking', url: '/leads', icon: Users, roles: ['admin', 'operationsstaff', 'itteam'] },
+  { title: 'Leave Management', url: '/leave', icon: Calendar, roles: ['admin', 'operationsstaff'], badge: 'Soon' },
   { title: 'SaaS Config', url: '/saas', icon: DollarSign, roles: ['admin'], badge: 'Soon' },
-  { title: 'CV Automation', url: '/cv-automation', icon: FileText, roles: ['admin', 'operations'], badge: 'Soon' },
+  { title: 'CV Automation', url: '/cv-automation', icon: FileText, roles: ['admin', 'operationsstaff'], badge: 'Soon' },
 ];
 
 function AppSidebar() {
@@ -45,8 +45,8 @@ function AppSidebar() {
   const { user, logout } = useAuth();
   const router = useRouter();
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     router.push('/login');
   };
 
