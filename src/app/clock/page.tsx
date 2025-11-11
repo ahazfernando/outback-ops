@@ -6,8 +6,7 @@ import Clock from "@/pages/Clock";
 
 // Force dynamic rendering to prevent SSR issues with AuthProvider
 export const dynamic = 'force-dynamic';
-export const dynamicParams = true;
-export const fetchCache = 'force-no-store';
+export const revalidate = 0;
 
 export default function ClockPage() {
   return (
