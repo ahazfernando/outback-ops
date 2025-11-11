@@ -50,6 +50,14 @@ interface FirestoreTimeEntry {
   updatedAt: Timestamp;
 }
 
+// Type guard function to ensure data is properly typed
+const getTimeEntryData = (data: unknown): FirestoreTimeEntry => {
+  if (!data || typeof data !== 'object') {
+    throw new Error('Invalid time entry data');
+  }
+  return data as FirestoreTimeEntry;
+};
+
 const Clock = () => {
   const { user, getAllUsers } = useAuth();
   const [currentTime, setCurrentTime] = useState(new Date());
@@ -116,9 +124,9 @@ const Clock = () => {
       
       // Find the active entry (clocked in but not clocked out)
       // Since we can have multiple entries per day, we need to check all of them
-      let activeEntryDoc = null;
+      let activeEntryDoc: { id: string; data: FirestoreTimeEntry } | null = null;
       for (const docSnapshot of querySnapshot.docs) {
-        const entry = docSnapshot.data() as FirestoreTimeEntry;
+        const entry = getTimeEntryData(docSnapshot.data());
         if (entry.clockIn && !entry.clockOut) {
           activeEntryDoc = { id: docSnapshot.id, data: entry };
           break; // Found the active entry
@@ -172,7 +180,7 @@ const Clock = () => {
 
       const querySnapshot = await getDocs(q);
       let entries: TimeEntry[] = querySnapshot.docs.map((doc) => {
-        const data = doc.data() as FirestoreTimeEntry;
+        const data = getTimeEntryData(doc.data());
         return {
           id: doc.id,
           userId: data.userId,
@@ -221,8 +229,12 @@ const Clock = () => {
       
       // Check if user is already clocked in (has an entry with clockIn but no clockOut)
       const activeEntry = querySnapshot.docs.find(doc => {
-        const data = doc.data() as FirestoreTimeEntry;
-        return data.clockIn && !data.clockOut;
+        try {
+          const data = getTimeEntryData(doc.data());
+          return data.clockIn && !data.clockOut;
+        } catch {
+          return false;
+        }
       });
 
       if (activeEntry) {
@@ -433,7 +445,7 @@ const Clock = () => {
 
       const querySnapshot = await getDocs(q);
       const entries: TimeEntry[] = querySnapshot.docs.map((doc) => {
-        const data = doc.data() as FirestoreTimeEntry;
+        const data = getTimeEntryData(doc.data());
         const userInfo = userMap.get(data.userId) || { name: 'Unknown', email: 'N/A' };
         return {
           id: doc.id,
@@ -488,19 +500,23 @@ const Clock = () => {
 
       const active: ActiveUser[] = [];
       querySnapshot.docs.forEach((doc) => {
-        const data = doc.data() as FirestoreTimeEntry;
-        // Check if user is clocked in but not clocked out
-        if (data.clockIn && !data.clockOut) {
-          const userInfo = userMap.get(data.userId);
-          if (userInfo) {
-            active.push({
-              userId: data.userId,
-              userName: userInfo.name,
-              userEmail: userInfo.email,
-              clockInTime: data.clockIn.toDate(),
-              entryId: doc.id,
-            });
+        try {
+          const data = getTimeEntryData(doc.data());
+          // Check if user is clocked in but not clocked out
+          if (data.clockIn && !data.clockOut) {
+            const userInfo = userMap.get(data.userId);
+            if (userInfo) {
+              active.push({
+                userId: data.userId,
+                userName: userInfo.name,
+                userEmail: userInfo.email,
+                clockInTime: data.clockIn.toDate(),
+                entryId: doc.id,
+              });
+            }
           }
+        } catch {
+          // Skip invalid entries
         }
       });
 

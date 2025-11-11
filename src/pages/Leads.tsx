@@ -212,11 +212,11 @@ const Leads = () => {
         createdAt: new Date().toISOString().split('T')[0],
       };
       setLeads([...leads, newLead]);
-      toast({
-        title: 'Lead Added',
-        description: 'New lead has been added successfully.',
-      });
-      setOpen(false);
+    toast({
+      title: 'Lead Added',
+      description: 'New lead has been added successfully.',
+    });
+    setOpen(false);
     }
     setFormData({});
   };
@@ -347,11 +347,11 @@ const Leads = () => {
                     <Label htmlFor="businessContactNumber">Business Contact Number</Label>
                     <Input id="businessContactNumber" name="businessContactNumber" placeholder="+61 400 123 456" type="tel" defaultValue={editingLead?.businessContactNumber || ''} />
                   </div>
-                  <div className="space-y-2">
+                <div className="space-y-2">
                     <Label htmlFor="businessEmail">Business Email</Label>
                     <Input id="businessEmail" name="businessEmail" type="email" placeholder="email@example.com" defaultValue={editingLead?.businessEmail || ''} />
-                  </div>
-                  <div className="space-y-2">
+                </div>
+                <div className="space-y-2">
                     <Label htmlFor="websiteAvailability">Website Availability</Label>
                     <Select 
                       name="websiteAvailability" 
@@ -366,32 +366,32 @@ const Leads = () => {
                         <SelectItem value="Not available">Not available</SelectItem>
                       </SelectContent>
                     </Select>
-                  </div>
-                  <div className="space-y-2">
+                </div>
+                <div className="space-y-2">
                     <Label htmlFor="websiteLink">Website Link</Label>
                     <Input id="websiteLink" name="websiteLink" type="url" placeholder="https://example.com" defaultValue={editingLead?.websiteLink || ''} />
                   </div>
                   <div className="space-y-2 col-span-2">
                     <Label htmlFor="websiteRemarks">Website Remarks</Label>
                     <Textarea id="websiteRemarks" name="websiteRemarks" placeholder="Enter remarks about the website" defaultValue={editingLead?.websiteRemarks || ''} />
-                  </div>
-                  <div className="space-y-2">
+                </div>
+                <div className="space-y-2">
                     <Label htmlFor="facebook">Facebook</Label>
                     <Select 
                       name="facebook" 
                       value={formData.facebook || editingLead?.facebook || ''}
                       onValueChange={(value) => setFormData({ ...formData, facebook: value })}
                     >
-                      <SelectTrigger>
+                    <SelectTrigger>
                         <SelectValue placeholder="Yes/No" />
-                      </SelectTrigger>
-                      <SelectContent>
+                    </SelectTrigger>
+                    <SelectContent>
                         <SelectItem value="Yes">Yes</SelectItem>
                         <SelectItem value="No">No</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
                     <Label htmlFor="facebookLink">Facebook Link</Label>
                     <Input id="facebookLink" name="facebookLink" type="url" placeholder="https://facebook.com/..." defaultValue={editingLead?.facebookLink || ''} />
                   </div>
@@ -406,14 +406,14 @@ const Leads = () => {
                       value={formData.instagram || editingLead?.instagram || ''}
                       onValueChange={(value) => setFormData({ ...formData, instagram: value })}
                     >
-                      <SelectTrigger>
+                    <SelectTrigger>
                         <SelectValue placeholder="Yes/No" />
-                      </SelectTrigger>
-                      <SelectContent>
+                    </SelectTrigger>
+                    <SelectContent>
                         <SelectItem value="Yes">Yes</SelectItem>
                         <SelectItem value="No">No</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    </SelectContent>
+                  </Select>
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="instagramLink">Instagram Link</Label>
@@ -618,9 +618,9 @@ const Leads = () => {
 
           {/* Table Section */}
           <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
+          <Table>
+            <TableHeader>
+              <TableRow>
                   <TableHead>Lead ID</TableHead>
                   <TableHead>Area</TableHead>
                   <TableHead>Type of Business</TableHead>
@@ -642,10 +642,10 @@ const Leads = () => {
                   <TableHead>Checked by</TableHead>
                   <TableHead>Email Status</TableHead>
                   <TableHead>Special Notes</TableHead>
-                  {canEdit && <TableHead>Actions</TableHead>}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
+                {canEdit && <TableHead>Actions</TableHead>}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
                 {filteredLeads.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={canEdit ? 22 : 21} className="text-center py-8 text-muted-foreground">
@@ -654,7 +654,7 @@ const Leads = () => {
                   </TableRow>
                 ) : (
                   filteredLeads.map((lead) => (
-                    <TableRow key={lead.id}>
+                <TableRow key={lead.id}>
                       <TableCell className="font-medium">{lead.leadID}</TableCell>
                       <TableCell>{lead.area}</TableCell>
                       <TableCell>
@@ -663,15 +663,15 @@ const Leads = () => {
                       <TableCell className="font-medium">{lead.businessName}</TableCell>
                       <TableCell>{lead.businessContactNumber}</TableCell>
                       <TableCell>{lead.businessEmail}</TableCell>
-                      <TableCell>
+                  <TableCell>
                         <Badge
                           variant={lead.websiteAvailability === 'Available' ? 'default' : 'secondary'}
                           className={lead.websiteAvailability === 'Available' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100' : ''}
                         >
                           {lead.websiteAvailability}
                         </Badge>
-                      </TableCell>
-                      <TableCell>
+                  </TableCell>
+                  <TableCell>
                         {lead.websiteLink ? (
                           <a href={lead.websiteLink} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline text-sm">
                             {lead.websiteLink.length > 30 ? `${lead.websiteLink.substring(0, 30)}...` : lead.websiteLink}
@@ -700,8 +700,8 @@ const Leads = () => {
                           </a>
                         ) : (
                           <span className="text-muted-foreground text-sm">-</span>
-                        )}
-                      </TableCell>
+                    )}
+                  </TableCell>
                       <TableCell className="max-w-xs truncate text-sm">{lead.instagramRemarks || '-'}</TableCell>
                       <TableCell className="max-w-xs truncate text-sm">{lead.serviceTypeWeTargetFor || '-'}</TableCell>
                       <TableCell className="max-w-xs truncate text-sm">{lead.overallRemarks || '-'}</TableCell>
@@ -711,23 +711,23 @@ const Leads = () => {
                         <Badge variant="outline" className="text-xs">{lead.emailStatus}</Badge>
                       </TableCell>
                       <TableCell className="max-w-xs truncate text-sm">{lead.specialNotes || '-'}</TableCell>
-                      {canEdit && (
-                        <TableCell>
-                          <div className="flex gap-2">
+                  {canEdit && (
+                    <TableCell>
+                      <div className="flex gap-2">
                             <Button variant="ghost" size="icon" onClick={() => handleEdit(lead)}>
-                              <Edit className="h-4 w-4" />
-                            </Button>
+                          <Edit className="h-4 w-4" />
+                        </Button>
                             <Button variant="ghost" size="icon" onClick={() => setDeleteConfirm(lead.id)}>
-                              <Trash2 className="h-4 w-4 text-destructive" />
-                            </Button>
-                          </div>
-                        </TableCell>
-                      )}
-                    </TableRow>
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  )}
+                </TableRow>
                   ))
                 )}
-              </TableBody>
-            </Table>
+            </TableBody>
+          </Table>
           </div>
         </CardContent>
       </Card>
