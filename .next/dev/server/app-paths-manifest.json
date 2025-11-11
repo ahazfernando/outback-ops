@@ -1,14 +1,4 @@
 {
-  "/_not-found/page": "app/_not-found/page.js",
   "/clock/page": "app/clock/page.js",
-  "/cv-automation/page": "app/cv-automation/page.js",
-  "/dashboard/page": "app/dashboard/page.js",
-  "/leads/page": "app/leads/page.js",
-  "/leave/page": "app/leave/page.js",
-  "/login/page": "app/login/page.js",
-  "/page": "app/page.js",
-  "/pending-approval/page": "app/pending-approval/page.js",
-  "/ratings/page": "app/ratings/page.js",
-  "/settings/page": "app/settings/page.js",
-  "/signup/page": "app/signup/page.js"
+  "/login/page": "app/login/page.js"
 }
