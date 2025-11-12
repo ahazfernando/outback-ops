@@ -1,7 +1,11 @@
-import Signup from "@/pages/Signup";
+"use client";
 
-// Force dynamic rendering to prevent SSR issues with AuthProvider
-export const dynamic = 'force-dynamic';
+import dynamic from 'next/dynamic';
+
+// Dynamically import with SSR disabled to prevent build-time errors
+const Signup = dynamic(() => import("@/pages/Signup"), {
+  ssr: false,
+});
 
 export default function SignupPage() {
   return <Signup />;

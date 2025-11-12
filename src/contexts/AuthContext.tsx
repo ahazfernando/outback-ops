@@ -264,6 +264,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 }
 
 export function useAuth() {
+  // Check if we're in a browser environment
+  if (typeof window === 'undefined') {
+    // During SSR/build, return a safe default instead of throwing
+    // This prevents build-time errors while still maintaining type safety
+    return {
+      user: null,
+      login: async () => {},
+      signup: async () => {},
+      logout: async () => {},
+      signInWithGoogle: async () => {},
+      signInWithGithub: async () => {},
+      approveUser: async () => {},
+      rejectUser: async () => {},
+      getPendingUsers: async () => [],
+      getAllUsers: async () => [],
+      isLoading: true,
+    } as AuthContextType;
+  }
+  
   const context = useContext(AuthContext);
   if (context === undefined) {
     throw new Error('useAuth must be used within an AuthProvider');
